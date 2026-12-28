@@ -17,6 +17,10 @@ func initializeUserMetrics(db *FMDDB) {
 	db.DB.Model(&DataV2{}).Where("type = ?", DataTypeLocation).Count(&locationCount)
 	metrics.Locations.Add(float64(locationCount))
 
+	var statusCount int64
+	db.DB.Model(&DataV2{}).Where("type = ?", DataTypeStatus).Count(&statusCount)
+	metrics.Statuses.Set(float64(statusCount))
+
 	var pictureCount int64
 	db.DB.Model(&Picture{}).Count(&pictureCount)
 	metrics.Pictures.Set(float64(pictureCount))

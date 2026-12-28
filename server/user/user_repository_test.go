@@ -173,7 +173,7 @@ func TestAddGetDeleteData(t *testing.T) {
 		t.Errorf("unexpected error: %s", err)
 	}
 
-	returnItems, _ := repo.GetAllDataV2(u, typ)
+	returnItems, _ := repo.GetDataV2(u, typ, 0, 0)
 	if !reflect.DeepEqual(returnItems, items) {
 		t.Errorf("arrays are not equal:\n   %+v\n!= %+v", returnItems, items)
 	}
@@ -189,7 +189,7 @@ func TestAddGetDeleteData(t *testing.T) {
 	}
 
 	itemsAfterDeletion := []EncryptedItemDtoV2{itemB}
-	returnItems, _ = repo.GetAllDataV2(u, typ)
+	returnItems, _ = repo.GetDataV2(u, typ, 0, 0)
 	if !reflect.DeepEqual(returnItems, itemsAfterDeletion) {
 		t.Errorf("arrays are not equal:\n   %+v\n!= %+v", returnItems, itemsAfterDeletion)
 	}
@@ -199,7 +199,7 @@ func TestAddGetDeleteData(t *testing.T) {
 		t.Errorf("unexpected error: %s", err)
 	}
 
-	returnItems, _ = repo.GetAllDataV2(u, typ)
+	returnItems, _ = repo.GetDataV2(u, typ, 0, 0)
 	if len(returnItems) != 0 {
 		t.Errorf("returned items are not empty, len=%d", len(returnItems))
 	}

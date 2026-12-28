@@ -24,6 +24,7 @@ const CONF_PORT_INSECURE = "PortInsecure"
 
 const CONF_MAX_SAVED_LOC = "MaxSavedLoc"
 const CONF_MAX_SAVED_PIC = "MaxSavedPic"
+const CONF_RETENTION_DAYS = "RetentionDays"
 
 const CONF_REGISTRATION_TOKEN = "RegistrationToken"
 
@@ -42,10 +43,11 @@ const CONF_LOG_LEVEL = "LogLevel"
 
 const DEF_TILE_SERVER_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 
-const DEF_MAX_LOC = 500
-const DEF_MAX_PIC = 10
+const DEF_MAX_LOC = 50000 // a year at one point every 15 minutes, plus live tracking
+const DEF_MAX_PIC = 50
+const DEF_RETENTION_DAYS = 365
 
-const MAX_SUPPORTED_MAX_LOC = 4000
+const MAX_SUPPORTED_MAX_LOC = 200000
 const MAX_SUPPORTED_MAX_PIC = 100
 
 // Set the default values for all config fields.
@@ -64,6 +66,7 @@ func setDefaults(config *viper.Viper) {
 
 	config.SetDefault(CONF_MAX_SAVED_LOC, DEF_MAX_LOC)
 	config.SetDefault(CONF_MAX_SAVED_PIC, DEF_MAX_PIC)
+	config.SetDefault(CONF_RETENTION_DAYS, DEF_RETENTION_DAYS)
 
 	config.SetDefault(CONF_REGISTRATION_TOKEN, "")
 

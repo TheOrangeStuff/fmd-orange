@@ -21,6 +21,10 @@ type UserRepository struct {
 	maxSavedPic int
 	ACC         *AccessController
 	UB          *FMDDB
+	Events      *EventHub
+
+	// Encrypted data older than this is deleted. 0 means no age limit.
+	RetentionDays int
 }
 
 func NewUserRepository(dbDir string, maxSavedLoc int, maxSavedPic int) UserRepository {
@@ -36,6 +40,7 @@ func NewUserRepository(dbDir string, maxSavedLoc int, maxSavedPic int) UserRepos
 		maxSavedPic: maxSavedPic,
 		ACC:         NewAccessController(),
 		UB:          db,
+		Events:      NewEventHub(),
 	}
 }
 
@@ -140,14 +145,14 @@ type EncryptedItemDtoV2 struct {
 	CiphertextBase64 string `json:"ciphertext64"`
 }
 
-func (u *UserRepository) GetAllDataV2(user *FMDUser, typeStr string) ([]EncryptedItemDtoV2, error) {
+func (u *UserRepository) GetDataV2(user *FMDUser, typeStr string, since uint64, limit int) ([]EncryptedItemDtoV2, error) {
 	typ, err := ParseDataType(typeStr)
 	if err != nil {
 		return nil, err
 	}
 
 	store := u.UB.GetTypedStore(user.Id, typ)
-	data, err := store.All()
+	data, err := store.Query(since, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -203,9 +208,16 @@ func (u *UserRepository) AddDataV2(user *FMDUser, typeStr string, items []Encryp
 	numToKeep := u.getNumToKeep(typ)
 	rowsAffected, err = store.Prune(numToKeep)
 	metric.Sub(float64(rowsAffected))
+	if err != nil {
+		return err
+	}
 
 	if typ == DataTypeCommand {
 		u.PushUser(user)
+	} else if u.RetentionDays > 0 {
+		cutoff := time.Now().AddDate(0, 0, -u.RetentionDays).UnixMilli()
+		rowsAffected, err = store.DeleteOlderThan(uint64(cutoff))
+		metric.Sub(float64(rowsAffected))
 	}
 
 	return err
@@ -533,10 +545,14 @@ func (u *UserRepository) RequestAccess(username string, innerPwHash string, sess
 }
 
 func (u *UserRepository) PushUser(user *FMDUser) {
+	connected := u.Events.Notify(user.Username)
+
 	pushUrl := strings.Replace(u.GetPushUrl(user), "/UP?", "/message?", -1)
 
 	if len(pushUrl) == 0 {
-		log.Warn().Str("user", user.Username).Msg("cannot push user, no push URL, they need to install a UnifiedPush distributor app")
+		if !connected {
+			log.Warn().Str("user", user.Username).Msg("device is offline, it will fetch pending commands when it reconnects")
+		}
 		return
 	}
 

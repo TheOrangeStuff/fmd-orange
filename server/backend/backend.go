@@ -167,6 +167,7 @@ func initDb(config *viper.Viper) {
 		config.GetInt(conf.CONF_MAX_SAVED_LOC),
 		config.GetInt(conf.CONF_MAX_SAVED_PIC),
 	)
+	uio.RetentionDays = config.GetInt(conf.CONF_RETENTION_DAYS)
 }
 
 func fileExists(filename string) bool {
@@ -194,6 +195,8 @@ func RunServer(config *viper.Viper) {
 
 func StopServer() {
 	metrics.StopMetrics()
+
+	uio.Events.Close()
 
 	if server != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

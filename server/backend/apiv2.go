@@ -11,6 +11,7 @@ import (
 	"fmd-server/user"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/rs/zerolog/log"
@@ -51,6 +52,8 @@ func buildApiV2Mux(config *viper.Viper) *http.ServeMux {
 	auth("DELETE /data/{type}/{id}", deleteSingleDatum2)
 
 	// Server messages
+	auth("GET /events", getEvents2)
+	auth("GET /account/connection", getConnection2)
 	auth("GET /messages", getMessages2)
 	auth("DELETE /messages/{id}", deleteMessage2)
 
@@ -368,11 +371,31 @@ type dataRequestResponse struct {
 	Items []user.EncryptedItemDtoV2 `json:"items"`
 }
 
+func parseOptionalUint(r *http.Request, name string) (uint64, error) {
+	raw := r.URL.Query().Get(name)
+	if raw == "" {
+		return 0, nil
+	}
+	return strconv.ParseUint(raw, 10, 63) // 63: must fit SQLite's signed integers
+}
+
 func getData2(w http.ResponseWriter, r *http.Request) {
 	typ := r.PathValue("type")
 
+	// Optional filters, so that clients don't need to download the full history every time
+	since, err := parseOptionalUint(r, "since")
+	if err != nil {
+		http.Error(w, "invalid since", http.StatusBadRequest)
+		return
+	}
+	limit, err := parseOptionalUint(r, "limit")
+	if err != nil {
+		http.Error(w, "invalid limit", http.StatusBadRequest)
+		return
+	}
+
 	user := userFromContext(r)
-	items, err := uio.GetAllDataV2(user, typ)
+	items, err := uio.GetDataV2(user, typ, since, int(limit))
 
 	if err != nil {
 		log.Error().Str("user", user.Username).Str("type", typ).Err(err).Msg("failed to get data")

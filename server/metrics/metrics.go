@@ -34,6 +34,11 @@ var (
 		Name: "fmd_locations",
 		Help: "Number of stored locations",
 	})
+	Statuses = promauto.NewGauge(prometheus.GaugeOpts{
+		Name: "fmd_statuses",
+		Help: "Number of stored device status records",
+	})
+
 	Pictures = promauto.NewGauge(prometheus.GaugeOpts{
 		Name: "fmd_pictures",
 		Help: "Number of stored pictures",

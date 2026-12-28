@@ -24,8 +24,12 @@ PortSecure: "8443"
 PortInsecure: "8080"
 
 # How many location points or pictures FMD Server should save per account
-MaxSavedLoc: 500
-MaxSavedPic: 10
+# MaxSavedLoc also applies to status records.
+MaxSavedLoc: 50000
+MaxSavedPic: 50
+
+# Delete locations, status records and pictures older than this many days. 0 disables the age limit.
+RetentionDays: 365
 
 # If RegistrationToken is non-empty, FMD Server will require the FMD app to provide this token during registration.
 # Set this to a long random string if you want your instance to be private and not open to registrations by anyone.
