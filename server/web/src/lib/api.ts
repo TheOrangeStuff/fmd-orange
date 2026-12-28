@@ -21,6 +21,31 @@ export interface Location {
   bearing?: number;
 }
 
+// Written by DeviceStatus.kt in the Android app
+export interface DeviceStatus {
+  date: number;
+  battery: number;
+  charging: boolean;
+  batteryTempC?: number;
+  powerSave: boolean;
+  network: 'wifi' | 'cellular' | 'other' | 'none';
+  wifiSsid?: string;
+  operator?: string;
+  signalLevel?: number;
+  sim: string;
+  storageFreeBytes: number;
+  storageTotalBytes: number;
+  bootTime: number;
+  ringerMode: string;
+  doNotDisturb: boolean;
+  locationEnabled: boolean;
+  locked: boolean;
+  model: string;
+  androidVersion: string;
+  securityPatch?: string;
+  appVersion: string;
+}
+
 export interface Picture {
   raw64: string;
   mimeType: string;
@@ -53,7 +78,8 @@ export abstract class BaseApiService {
 
   abstract sendCommand(command: string): Promise<void>;
 
-  abstract getLocations(): Promise<Item<Location>[]>;
+  /** @param since only locations newer than this (Unix time in milliseconds) */
+  abstract getLocations(since?: number): Promise<Item<Location>[]>;
   abstract getPictures(): Promise<Item<string>[]>;
 
   abstract getTileServerUrl(): Promise<string>;

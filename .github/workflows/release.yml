@@ -1,0 +1,59 @@
+# Push a tag like v1.0.0 to publish:
+#  - the signed APK as a GitHub Release (Obtainium watches these)
+#  - the server image at ghcr.io/theorangestuff/fmd-orange-server (:latest and :v1.0.0)
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  packages: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag must match the app and server versions
+        run: |
+          grep -q "versionName \"${GITHUB_REF_NAME#v}\"" android/app/build.gradle
+          grep -q "VERSION = \"${GITHUB_REF_NAME#v}\"" server/constants/constants.go
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build signed APK
+        working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.FMD_KEYSTORE_B64 }}
+          FMD_KEYSTORE_PASSWORD: ${{ secrets.FMD_KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "FMD_KEYSTORE_B64 secret is missing"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/fmd.p12"
+          export FMD_KEYSTORE_FILE="$RUNNER_TEMP/fmd.p12"
+          ./gradlew :app:testProdDebugUnitTest :app:assembleProdRelease --console=plain
+          cp app/build/outputs/apk/prod/release/app-prod-release.apk "../fmd-orange-$GITHUB_REF_NAME.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "../fmd-orange-$GITHUB_REF_NAME.apk"
+      - name: Publish GitHub Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          notes=$(awk -v v="## $GITHUB_REF_NAME" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" "fmd-orange-$GITHUB_REF_NAME.apk" --title "FMD Orange $GITHUB_REF_NAME" --notes "${notes:-Release $GITHUB_REF_NAME}"
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ github.token }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: server
+          platforms: linux/amd64
+          push: true
+          labels: |
+            org.opencontainers.image.source=https://github.com/TheOrangeStuff/fmd-orange
+            org.opencontainers.image.licenses=GPL-3.0-or-later
+          tags: |
+            ghcr.io/theorangestuff/fmd-orange-server:latest
+            ghcr.io/theorangestuff/fmd-orange-server:${{ github.ref_name }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

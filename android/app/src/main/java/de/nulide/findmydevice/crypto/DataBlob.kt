@@ -4,6 +4,7 @@ sealed class DataBlobType(val label: String) {
     object Command : DataBlobType("command")
     object Location : DataBlobType("location")
     object Picture : DataBlobType("picture")
+    object Status : DataBlobType("status")
 
     companion object {
         fun fromLabel(label: String): DataBlobType? {
@@ -11,12 +12,13 @@ sealed class DataBlobType(val label: String) {
                 "command" -> Command
                 "location" -> Location
                 "picture" -> Picture
+                "status" -> Status
                 else -> null
             }
         }
 
         fun all(): List<DataBlobType> {
-            return listOf(Location, Picture, Command)
+            return listOf(Location, Picture, Command, Status)
         }
     }
 }

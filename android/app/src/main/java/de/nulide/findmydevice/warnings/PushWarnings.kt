@@ -3,7 +3,9 @@ package de.nulide.findmydevice.warnings
 import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import de.nulide.findmydevice.R
+import de.nulide.findmydevice.data.Settings
 import de.nulide.findmydevice.data.SettingsRepository
+import de.nulide.findmydevice.net.FMD_SERVER_PROTO_V2
 import de.nulide.findmydevice.services.isRegisteredWithUnifiedPush
 import de.nulide.findmydevice.ui.settings.FMDServerActivity
 import de.nulide.findmydevice.utils.Notifications
@@ -16,7 +18,9 @@ fun shouldWarnUnifiedPushRequired(context: Context): Boolean {
         return false
     }
 
-    return !isRegisteredWithUnifiedPush(context)
+    // Accounts with the current encryption use the EventStreamService instead
+    val proto = (settings.get(Settings.SET_FMD_CRYPT_PROTO) as Number).toInt()
+    return proto != FMD_SERVER_PROTO_V2 && !isRegisteredWithUnifiedPush(context)
 }
 
 fun notifyWarnUnifiedPushRequired(context: Context) {

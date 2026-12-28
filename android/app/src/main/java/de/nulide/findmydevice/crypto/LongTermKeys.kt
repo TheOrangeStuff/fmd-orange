@@ -17,6 +17,7 @@ class LongTermKeys(
     val commandKey: ByteArray,
     val locationKey: ByteArray,
     val pictureKey: ByteArray,
+    val statusKey: ByteArray,
 ) {
     companion object {
         fun fromMasterKey(
@@ -32,7 +33,12 @@ class LongTermKeys(
             val pictureInfo = CryptoV2.CTX_KEK_PIC + username.toHash()
             val pictureKey = hkdfDerive(masterKey, pictureInfo)
 
-            return LongTermKeys(username, masterKey, commandKey, locationKey, pictureKey)
+            val statusInfo = CryptoV2.CTX_KEK_STATUS + username.toHash()
+            val statusKey = hkdfDerive(masterKey, statusInfo)
+
+            return LongTermKeys(
+                username, masterKey, commandKey, locationKey, pictureKey, statusKey
+            )
         }
 
         fun generate(
@@ -71,6 +77,7 @@ class LongTermKeys(
             DataBlobType.Command -> commandKey
             DataBlobType.Location -> locationKey
             DataBlobType.Picture -> pictureKey
+            DataBlobType.Status -> statusKey
         }
     }
 

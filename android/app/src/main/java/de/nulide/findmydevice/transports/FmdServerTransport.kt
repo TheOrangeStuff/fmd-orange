@@ -13,6 +13,7 @@ import de.nulide.findmydevice.commands.hasPermission
 import de.nulide.findmydevice.data.FmdLocation
 import de.nulide.findmydevice.data.Settings
 import de.nulide.findmydevice.data.SettingsRepository
+import de.nulide.findmydevice.devices.StatusUploader
 import de.nulide.findmydevice.net.FmdServerRepository
 import de.nulide.findmydevice.permissions.Permission
 import de.nulide.findmydevice.ui.settings.AddAccountActivity
@@ -76,5 +77,6 @@ class FmdServerTransport(
         // no call to super(), we need to completely replace this for FMD Server
         settings.set(Settings.SET_FMDSERVER_LAST_LOCATION_UPLOAD_TIME, location.timeMillis)
         repo.sendLocation(location)
+        StatusUploader.upload(context)
     }
 }

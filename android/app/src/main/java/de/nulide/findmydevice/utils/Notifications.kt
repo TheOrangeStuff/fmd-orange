@@ -29,6 +29,8 @@ object Notifications {
     const val CHANNEL_FAILED: Int = 47
     const val CHANNEL_IN_APP: Int = 48
     const val CHANNEL_EXECUTION_SERVICE = 49
+    const val CHANNEL_CONNECTION = 50
+    const val CHANNEL_DEVICE_ALERTS = 51
 
     // ------- Notification IDs -------
 
@@ -36,6 +38,7 @@ object Notifications {
     const val ID_SERVER_PUSH_REGISTRATION_FAILED = 1001
     const val ID_SERVER_NUDGE_CONNECTIVITY_CHECK = 1002
     const val ID_SERVER_UPGRADE_REQUIRED = 1003
+    const val ID_EVENT_STREAM = 1004
 
     @JvmStatic
     @JvmOverloads
@@ -141,6 +144,22 @@ object Notifications {
             channel8.description =
                 context.getString(R.string.Notification_ExecutionService_Description)
 
+            val channelConnection = NotificationChannel(
+                CHANNEL_CONNECTION.toString(),
+                context.getString(R.string.Notification_Connection),
+                NotificationManager.IMPORTANCE_MIN
+            )
+            channelConnection.description =
+                context.getString(R.string.Notification_Connection_Description)
+
+            val channelDeviceAlerts = NotificationChannel(
+                CHANNEL_DEVICE_ALERTS.toString(),
+                context.getString(R.string.Notification_DeviceAlerts),
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            channelDeviceAlerts.description =
+                context.getString(R.string.Notification_DeviceAlerts_Description)
+
             val notificationManager =
                 context.getSystemService<NotificationManager>(NotificationManager::class.java)
             notificationManager.createNotificationChannel(channel1)
@@ -150,6 +169,8 @@ object Notifications {
             notificationManager.createNotificationChannel(channel6)
             notificationManager.createNotificationChannel(channel7)
             notificationManager.createNotificationChannel(channel8)
+            notificationManager.createNotificationChannel(channelConnection)
+            notificationManager.createNotificationChannel(channelDeviceAlerts)
         }
     }
 }

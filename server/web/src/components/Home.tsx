@@ -8,6 +8,7 @@ import { SettingsModal } from '@/components/modals/SettingsModal';
 import { Header } from '@/components/Header';
 import { Spinner } from '@/components/ui/spinner';
 import { apiService } from '@/lib/apiService';
+import { ApiV2Service } from '@/lib/apiv2';
 import { useStore } from '@/lib/store';
 import { toast } from 'sonner';
 
@@ -15,7 +16,7 @@ const second = 1000;
 const minute = 60 * 1000;
 
 const Home = () => {
-  const { isLoggedIn, userData, wasAuthRestoreTried, locations } = useStore();
+  const { isLoggedIn, userData, wasAuthRestoreTried, historyDays } = useStore();
 
   const [photosOpen, setPhotosOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -28,19 +29,36 @@ const Home = () => {
 
     if (showLoading) useStore.setState({ isLocationsLoading: true });
     try {
-      const decryptedLocations = await apiService().getLocations();
+      const service = apiService();
+      if (service instanceof ApiV2Service) {
+        const [isOnline, deviceStatus] = await Promise.all([
+          service.isDeviceOnline(),
+          service.getLatestStatus(),
+        ]);
+        useStore.setState({ isOnline, deviceStatus });
+      }
 
-      const isFirstLoad = locations.length === 0;
-      const hasNewLocations = decryptedLocations.length > locations.length;
+      const since = Date.now() - historyDays * 24 * 60 * minute;
+      const decryptedLocations = await service.getLocations(since);
 
-      if (isFirstLoad || hasNewLocations) {
+      // Compare the newest item instead of the count: old ones drop out of the time range.
+      // Read the state now, since it may have changed during the request.
+      const previous = useStore.getState().locations;
+      const isFirstLoad = previous.length === 0;
+      const hasNewLocations =
+        decryptedLocations.at(-1)?.clientItemIdHex !== previous.at(-1)?.clientItemIdHex;
+      const isIndexGone = useStore.getState().currentLocationIndex >= decryptedLocations.length;
+
+      if (isFirstLoad || hasNewLocations || isIndexGone || showLoading) {
         useStore.setState({
-          currentLocationIndex: decryptedLocations.length - 1,
+          locations: decryptedLocations,
+          currentLocationIndex: Math.max(0, decryptedLocations.length - 1),
         });
+      } else {
+        useStore.setState({ locations: decryptedLocations });
       }
 
       setLastLocationsFetchedTime(Date.now());
-      useStore.setState({ locations: decryptedLocations });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to fetch locations';
       toast.error(message || 'An unknown error occurred');
@@ -54,7 +72,7 @@ const Home = () => {
       void fetchLocations();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoggedIn]);
+  }, [isLoggedIn, historyDays]);
 
   // Regular background polling while browser tab is visibile
   useEffect(() => {
@@ -70,7 +88,8 @@ const Home = () => {
       if (timeSinceLocate < 1 * minute) {
         return 10 * second;
       }
-      if (timeSinceLocate < 2 * minute) {
+      // Long enough to follow live tracking
+      if (timeSinceLocate < 10 * minute) {
         return 20 * second;
       }
 
@@ -88,7 +107,7 @@ const Home = () => {
 
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoggedIn, userData, lastLocateTime]);
+  }, [isLoggedIn, userData, lastLocateTime, historyDays]);
 
   // Poll when browser tab is resumed
   useEffect(() => {
@@ -108,7 +127,7 @@ const Home = () => {
     window.addEventListener('visibilitychange', poll);
     return () => window.removeEventListener('visibilitychange', poll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoggedIn, userData, lastLocationsFetchedTime]);
+  }, [isLoggedIn, userData, lastLocationsFetchedTime, historyDays]);
 
   if (!wasAuthRestoreTried) {
     return (

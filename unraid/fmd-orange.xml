@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>fmd-orange</Name>
+  <Repository>ghcr.io/theorangestuff/fmd-orange-server:latest</Repository>
+  <Registry>https://github.com/TheOrangeStuff/fmd-orange/pkgs/container/fmd-orange-server</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/TheOrangeStuff/fmd-orange/issues</Support>
+  <Project>https://github.com/TheOrangeStuff/fmd-orange</Project>
+  <Overview>Find, ring, lock and track your own Android phones. Server and web interface for the FMD Orange app, a fork of FMD (fmd-foss.org). Locations are end-to-end encrypted. Needs a reverse proxy with HTTPS.</Overview>
+  <Category>Tools: Security:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/TheOrangeStuff/fmd-orange/main/unraid/fmd-orange.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/TheOrangeStuff/fmd-orange/main/unraid/icon.png</Icon>
+  <ExtraParams>--user 99:100</ExtraParams>
+  <Config Name="Web port" Target="8080" Default="8095" Mode="tcp" Description="Web interface and app API. Point your reverse proxy at this. Signing in only works through HTTPS." Type="Port" Display="always" Required="true" Mask="false">8095</Config>
+  <Config Name="Data" Target="/var/lib/fmd-server/db" Default="/mnt/user/appdata/fmd-orange" Mode="rw" Description="Database (fmd.sqlite). Must be writable by user 99:100. Back this up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/fmd-orange</Config>
+  <Config Name="Registration token" Target="FMD_REGISTRATIONTOKEN" Default="" Mode="" Description="The app must send this to create an account. Set a long random value, otherwise anyone who can reach the server can register." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="History (days)" Target="FMD_RETENTIONDAYS" Default="365" Mode="" Description="Locations, status records and pictures older than this are deleted. 0 keeps them until the maximum count is reached." Type="Variable" Display="always" Required="false" Mask="false">365</Config>
+  <Config Name="Maximum locations" Target="FMD_MAXSAVEDLOC" Default="50000" Mode="" Description="Per phone. Also applies to status records." Type="Variable" Display="advanced" Required="false" Mask="false">50000</Config>
+  <Config Name="Client IP header" Target="FMD_REMOTEIPHEADER" Default="X-Real-IP" Mode="" Description="Header in which your reverse proxy sends the client's IP address. Only used for logging failed sign-ins." Type="Variable" Display="advanced" Required="false" Mask="false">X-Real-IP</Config>
+</Container>

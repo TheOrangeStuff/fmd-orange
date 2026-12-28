@@ -46,6 +46,7 @@ import de.nulide.findmydevice.data.SettingsRepository;
 import de.nulide.findmydevice.net.FmdServerApiService;
 import de.nulide.findmydevice.net.FmdServerRepository;
 import de.nulide.findmydevice.net.ServerCommandDownloader;
+import de.nulide.findmydevice.services.EventStreamService;
 import de.nulide.findmydevice.services.FmdBatteryLowService;
 import de.nulide.findmydevice.services.ServerConnectivityCheckService;
 import de.nulide.findmydevice.services.ServerLocationUploadService;
@@ -168,12 +169,12 @@ public class FMDServerActivity extends FmdActivity implements CompoundButton.OnC
         new ServerCommandDownloader(this).download();
 
         // If the user comes from the registration/login screen,
-        // try to register with UnifiedPush automatically, to complete the initial setup.
+        // connect to the event stream, to complete the initial setup.
         Intent intent = getIntent();
         if (intent != null) {
             boolean isNewAccount = intent.getBooleanExtra(EXTRA_NEW_ACCOUNT, false);
             if (isNewAccount) {
-                registerWithUnifiedPush();
+                EventStreamService.ensureRunning(this);
 
                 // Avoid re-consuming this intent
                 setIntent(null);

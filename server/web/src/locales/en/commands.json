@@ -125,8 +125,18 @@
     "ringermode_vibrate": "Setting ringer to vibrate…",
     "ringermode_silent": "Setting ringer to silent…",
     "nodisturb_on": "Enabling Do Not Disturb…",
-    "nodisturb_off": "Disabling Do Not Disturb…"
+    "nodisturb_off": "Disabling Do Not Disturb…",
+    "locate_live": "Live tracking requested",
+    "locate_stop": "Stop requested"
   },
   "enable": "Enable",
-  "disable": "Disable"
+  "disable": "Disable",
+  "locate_live": {
+    "title": "Track live",
+    "description": "Report the location every 10 seconds for 10 minutes"
+  },
+  "locate_stop": {
+    "title": "Stop live tracking",
+    "description": "End live tracking early"
+  }
 }

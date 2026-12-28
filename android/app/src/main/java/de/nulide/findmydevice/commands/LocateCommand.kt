@@ -1,10 +1,15 @@
 package de.nulide.findmydevice.commands
 
 import android.content.Context
+import android.annotation.SuppressLint
+import android.location.LocationManager
 import android.location.LocationManager.GPS_PROVIDER
+import android.os.Looper
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.location.LocationListenerCompat
 import de.nulide.findmydevice.R
+import de.nulide.findmydevice.data.FmdLocation
 import de.nulide.findmydevice.locationproviders.AddJobResult
 import de.nulide.findmydevice.locationproviders.CellLocationProvider
 import de.nulide.findmydevice.locationproviders.FUSED_PROVIDER
@@ -17,13 +22,25 @@ import de.nulide.findmydevice.transports.Transport
 import de.nulide.findmydevice.utils.log
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 
 class LocateCommand(context: Context) : Command(context) {
 
     companion object {
         private val TAG = LocateCommand::class.simpleName
+
+        private const val LIVE_DEFAULT_MINUTES = 10
+        private const val LIVE_MAX_MINUTES = 60
+        private const val LIVE_INTERVAL_MILLIS = 10_000L
+
+        // Changing this ends any live tracking that is in progress
+        private val liveSession = MutableStateFlow(0)
     }
 
     override val keyword = "locate"
@@ -33,7 +50,7 @@ class LocateCommand(context: Context) : Command(context) {
     // In any real scenario where you don't know where your device is
     // (At walking speed under clear sky? Moving at 120 km/h in a train?)
     // you don't know a-priori what accuracy is possible.
-    override val usage = "locate [last | all | cell | fused | gps]"
+    override val usage = "locate [last | all | cell | fused | gps | live [minutes] | stop]"
 
     override val permission = FmdPermission.LOCATE
 
@@ -71,6 +88,11 @@ class LocateCommand(context: Context) : Command(context) {
             return
         }
 
+        if (args.contains("stop")) {
+            liveSession.update { it + 1 }
+            return
+        }
+
         var accuracy: Int? = null
         try {
             accuracy = args.firstOrNull { it.startsWith("acc=") }?.substring(4)?.toInt()
@@ -86,6 +108,12 @@ class LocateCommand(context: Context) : Command(context) {
                 "Cannot locate: Location is off and missing permission WRITE_SECURE_SETTINGS"
             )
             transport.send(context, context.getString(R.string.cmd_locate_response_location_off))
+            return
+        }
+
+        if (args.contains("live")) {
+            val minutes = args.firstNotNullOfOrNull { it.toIntOrNull() } ?: LIVE_DEFAULT_MINUTES
+            trackLive(minutes.coerceIn(1, LIVE_MAX_MINUTES), transport)
             return
         }
 
@@ -122,6 +150,30 @@ class LocateCommand(context: Context) : Command(context) {
                 .forEach { deferredProvider -> deferredProvider.await() }
         }
         deferred?.complete(Unit)
+    }
+
+    @SuppressLint("MissingPermission") // LocationPermission is in requiredPermissions
+    private suspend fun <T> trackLive(minutes: Int, transport: Transport<T>) {
+        val locationManager = context.getSystemService(LocationManager::class.java)
+        val provider = listOf(FUSED_PROVIDER, GPS_PROVIDER)
+            .firstOrNull { it in locationManager.allProviders && locationManager.isProviderEnabled(it) }
+            ?: return
+
+        context.log().i(TAG, "Live tracking with $provider for $minutes minutes")
+        val listener = LocationListenerCompat { location ->
+            val loc = FmdLocation.fromAndroidLocation(context, location)
+            settings.storeLastKnownLocation(loc)
+            transport.sendNewLocation(context, loc)
+        }
+        val session = liveSession.updateAndGet { it + 1 }
+        try {
+            locationManager.requestLocationUpdates(
+                provider, LIVE_INTERVAL_MILLIS, 0f, listener, Looper.getMainLooper()
+            )
+            withTimeoutOrNull(minutes * 60_000L) { liveSession.first { it != session } }
+        } finally {
+            locationManager.removeUpdates(listener)
+        }
     }
 
     override fun onExecuteStopped() {

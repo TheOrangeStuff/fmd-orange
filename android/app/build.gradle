@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "de.nulide.findmydevice"
+        applicationId "io.github.theorangestuff.fmdorange"
         minSdkVersion 24
         // TODO: raise targetSdk again.
         // We supported targetSdk 34 until BluetoothCommand was added, which requires max 32 to work:
@@ -39,14 +39,28 @@ android {
         // https://gitlab.com/Nulide/findmydevice/-/issues/220
         // noinspection ExpiredTargetSdkVersion
         targetSdkVersion 32
-        versionCode 46
-        versionName "0.17.1"
+        versionCode 1
+        versionName "1.0.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            if (System.getenv("FMD_KEYSTORE_FILE")) {
+                storeFile file(System.getenv("FMD_KEYSTORE_FILE"))
+                storePassword System.getenv("FMD_KEYSTORE_PASSWORD")
+                keyAlias "fmd-orange"
+                keyPassword System.getenv("FMD_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (System.getenv("FMD_KEYSTORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
             // WARNING: Compile and test the release flavor before publishing!!!
             // This is because minification may strip things that are not explicitly referenced
             // but are actually needed (e.g., objects being serialised by Gson).

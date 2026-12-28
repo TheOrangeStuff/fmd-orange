@@ -9,6 +9,8 @@ import de.nulide.findmydevice.data.AllowlistRepository
 import de.nulide.findmydevice.data.Settings
 import de.nulide.findmydevice.data.SettingsRepository
 import de.nulide.findmydevice.data.UncaughtExceptionHandler.Companion.initUncaughtExceptionHandler
+import de.nulide.findmydevice.devices.DeviceAlertsWorker
+import de.nulide.findmydevice.services.EventStreamService
 import de.nulide.findmydevice.services.FmdBatteryLowService
 import de.nulide.findmydevice.services.ServerConnectivityCheckService
 import de.nulide.findmydevice.services.ServerLocationUploadService
@@ -17,7 +19,6 @@ import de.nulide.findmydevice.services.unregisterWithUnifiedPush
 import de.nulide.findmydevice.utils.NetworkUtils.isNetworkAvailable
 import de.nulide.findmydevice.utils.Notifications
 import de.nulide.findmydevice.utils.log
-import de.nulide.findmydevice.warnings.notifyWarnUnifiedPushRequired
 import kotlinx.coroutines.launch
 import org.unifiedpush.android.connector.INSTANCE_DEFAULT
 import org.unifiedpush.android.connector.UnifiedPush
@@ -91,9 +92,9 @@ class FmdApplication : Application() {
                 } else {
                     this.log().i(TAG, "Skipping push renewal (no network)")
                 }
-            } else {
-                notifyWarnUnifiedPushRequired(this)
             }
+            EventStreamService.ensureRunning(this)
+            DeviceAlertsWorker.schedule(this)
 
             // Do NOT try to register with UnifiedPush.
             // This needs a UI context, and should thus happen in the MainActivity.
@@ -101,6 +102,8 @@ class FmdApplication : Application() {
             FmdBatteryLowService.cancelJob(this)
             ServerLocationUploadService.cancelJob(this)
             ServerConnectivityCheckService.cancelJob(this)
+
+            EventStreamService.stop(this)
 
             unregisterWithUnifiedPush(this)
         }

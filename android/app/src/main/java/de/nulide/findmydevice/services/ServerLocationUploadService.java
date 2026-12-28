@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import de.nulide.findmydevice.data.BackgroundLocationType;
 import de.nulide.findmydevice.data.Settings;
 import de.nulide.findmydevice.data.SettingsRepository;
+import de.nulide.findmydevice.devices.StatusUploader;
 import de.nulide.findmydevice.utils.FmdLogKt;
 import de.nulide.findmydevice.utils.NetworkUtils;
 import de.nulide.findmydevice.workers.CommandExecutionWorker;
@@ -101,6 +102,10 @@ public class ServerLocationUploadService extends FmdJobService {
             jobFinished();
             return false;
         }
+
+        EventStreamService.ensureRunning(this);
+        // Also when there is no location fix, so that others can see that the phone is alive
+        StatusUploader.upload(this);
 
         long now = System.currentTimeMillis();
         long lastUploadTimeMillis = ((Number) settings.get(Settings.SET_LAST_KNOWN_LOCATION_TIME)).longValue();

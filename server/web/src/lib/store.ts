@@ -9,7 +9,7 @@ import {
   getKeysV1,
   getKeysV2,
 } from '@/lib/keystore';
-import type { Location, Item } from '@/lib/api';
+import type { DeviceStatus, Location, Item } from '@/lib/api';
 import { getInitialLanguage, type Language } from '@/lib/i18n';
 import { CRYPTO_PROTO_V2 } from './crypto';
 
@@ -39,6 +39,10 @@ interface AppState {
   pushUrl: string | null;
   isPushUrlLoading: boolean;
 
+  isOnline: boolean | null;
+  deviceStatus: DeviceStatus | null;
+
+  historyDays: number;
   locations: Item<Location>[];
   currentLocationIndex: number;
   isLocationsLoading: boolean;
@@ -67,6 +71,9 @@ export const useStore = create<AppState>()(
       units: 'metric',
       language: getInitialLanguage(),
       pushUrl: null,
+      isOnline: null,
+      deviceStatus: null,
+      historyDays: 7,
       locations: [],
       currentLocationIndex: 0,
       pictures: [],
@@ -106,6 +113,8 @@ export const useStore = create<AppState>()(
           userData: null,
           isLoggedIn: false,
           pushUrl: null,
+          isOnline: null,
+          deviceStatus: null,
           locations: [],
           pictures: [],
         });
@@ -168,6 +177,7 @@ export const useStore = create<AppState>()(
         protoVersion: state.protoVersion,
         theme: state.theme,
         units: state.units,
+        historyDays: state.historyDays,
         language: state.language,
       }),
     }

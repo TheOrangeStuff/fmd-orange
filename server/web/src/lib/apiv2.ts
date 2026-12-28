@@ -1,4 +1,13 @@
-import { BaseApiService, HTTP, Location, Item, ONE_WEEK_SECONDS, Picture, requestV2 } from './api';
+import {
+  BaseApiService,
+  DeviceStatus,
+  HTTP,
+  Location,
+  Item,
+  ONE_WEEK_SECONDS,
+  Picture,
+  requestV2,
+} from './api';
 import { base64Encode } from './crypto';
 import {
   decryptDataV2,
@@ -84,7 +93,7 @@ export class ApiV2Service extends BaseApiService {
       preMasterKey,
       response.encMasterKey64
     );
-    const [cmdKek, locationKek, pictureKek] = await deriveKeks(username, masterKey);
+    const [cmdKek, locationKek, pictureKek, statusKek] = await deriveKeks(username, masterKey);
 
     // Store everything
     const { setUserData } = useStore.getState();
@@ -93,6 +102,7 @@ export class ApiV2Service extends BaseApiService {
       cmdKek,
       locationKek,
       pictureKek,
+      statusKek,
     };
 
     const data: UserData = {
@@ -140,13 +150,13 @@ export class ApiV2Service extends BaseApiService {
     await requestV2(HTTP.POST, `${API_BASE}/data/command`, bodyObj);
   }
 
-  async getLocations(): Promise<Item<Location>[]> {
+  async getLocations(since = 0): Promise<Item<Location>[]> {
     const { userData } = useStore.getState();
 
     // Get the locations
     const encryptedLocations = await requestV2<DataRequestResponse>(
       HTTP.GET,
-      `${API_BASE}/data/location`
+      `${API_BASE}/data/location?since=${since}`
     );
 
     // Decrypt them
@@ -178,6 +188,34 @@ export class ApiV2Service extends BaseApiService {
     }
 
     return decryptedLocations;
+  }
+
+  async isDeviceOnline(): Promise<boolean> {
+    const response = await requestV2<{ connected: boolean }>(
+      HTTP.GET,
+      `${API_BASE}/account/connection`
+    );
+    return response.connected;
+  }
+
+  async getLatestStatus(): Promise<DeviceStatus | null> {
+    const { userData } = useStore.getState();
+    const response = await requestV2<DataRequestResponse>(
+      HTTP.GET,
+      `${API_BASE}/data/status?limit=1`
+    );
+    const it = response.items.at(-1);
+    if (!it) return null;
+
+    const decrypted = await decryptDataV2(
+      userData!.fmdId,
+      userData!.keysV2!.statusKek,
+      'status',
+      it.clientItemIdHex,
+      it.unixMillis,
+      it.ciphertext64
+    );
+    return JSON.parse(new TextDecoder().decode(decrypted)) as DeviceStatus;
   }
 
   async getPictures(): Promise<Item<string>[]> {

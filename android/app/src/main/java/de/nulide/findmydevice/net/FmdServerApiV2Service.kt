@@ -1,5 +1,6 @@
 package de.nulide.findmydevice.net
 
+import de.nulide.findmydevice.net.model.ConnectionResponse
 import de.nulide.findmydevice.net.model.DataRequestResponse
 import de.nulide.findmydevice.net.model.LoginRequest
 import de.nulide.findmydevice.net.model.LoginResponse
@@ -16,6 +17,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface FmdServerApiV2Service {
 
@@ -51,6 +53,18 @@ interface FmdServerApiV2Service {
 
     @GET("data/{type}")
     fun getData(@Path("type") dataType: String): Call<DataRequestResponse>
+
+    /** Only items newer than [since], and only the newest [limit] of them. 0 means no restriction. */
+    @GET("data/{type}")
+    fun getData(
+        @Path("type") dataType: String,
+        @Query("since") since: Long,
+        @Query("limit") limit: Int,
+    ): Call<DataRequestResponse>
+
+    /** Whether the phone that owns this account is connected right now. */
+    @GET("account/connection")
+    fun getConnection(): Call<ConnectionResponse>
 
     @POST("data/{type}")
     fun postData(

@@ -12,7 +12,7 @@ import {
 
 const enc = new TextEncoder();
 
-export type DataBlobType = 'command' | 'location' | 'picture';
+export type DataBlobType = 'command' | 'location' | 'picture' | 'status';
 
 // Contexts for key schedule
 export const CTX_PASSWORD = enc.encode('fmd_v2_password');
@@ -24,6 +24,7 @@ const CTX_MASTER = enc.encode('fmd_v2_master');
 const CTX_KEK_CMD = enc.encode('fmd_v2_kek_command');
 const CTX_KEK_LOC = enc.encode('fmd_v2_kek_location');
 const CTX_KEK_PIC = enc.encode('fmd_v2_kek_picture');
+const CTX_KEK_STATUS = enc.encode('fmd_v2_kek_status');
 
 // Contexts for data encryption
 const CTX_DEK = enc.encode('fmd_v2_dek_'); // location, ...
@@ -135,12 +136,12 @@ export async function decryptMasterKey(
 /**
  * Derives the data-specific key encryption keys (KEKs) from the master key.
  *
- * @returns [cmd kek, location kek, picture kek]
+ * @returns [cmd kek, location kek, picture kek, status kek]
  */
 export async function deriveKeks(
   username: string,
   masterKey: CryptoKey
-): Promise<[CryptoKey, CryptoKey, CryptoKey]> {
+): Promise<[CryptoKey, CryptoKey, CryptoKey, CryptoKey]> {
   const usernameHash = await hash(enc.encode(username));
 
   const derive = async (ctx: Uint8Array<ArrayBuffer>): Promise<CryptoKey> => {
@@ -153,7 +154,9 @@ export async function deriveKeks(
   const locKey = await derive(CTX_KEK_LOC);
   const picKey = await derive(CTX_KEK_PIC);
 
-  return [cmdKey, locKey, picKey];
+  const statusKey = await derive(CTX_KEK_STATUS);
+
+  return [cmdKey, locKey, picKey, statusKey];
 }
 
 export async function encryptDataV2(

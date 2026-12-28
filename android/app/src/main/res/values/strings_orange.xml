@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bottom_nav_devices">Devices</string>
+
+    <string name="Notification_Connection">Server connection</string>
+    <string name="Notification_Connection_Description">Shown while the app stays connected to receive commands</string>
+    <string name="Notification_DeviceAlerts">Linked device alerts</string>
+    <string name="Notification_DeviceAlerts_Description">Low battery, SIM changes, places and missing check-ins of your other devices</string>
+    <string name="event_stream_title">Ready to be found</string>
+    <string name="event_stream_text">Listening for commands from your server</string>
+
+    <string name="alert_low_battery">Battery is down to %1$d%%</string>
+    <string name="alert_silent">Hasn\'t checked in since %1$s</string>
+    <string name="alert_sim_changed">The SIM card was removed or changed</string>
+    <string name="alert_arrived">Arrived at %1$s</string>
+    <string name="alert_left">Left %1$s</string>
+
+    <string name="devices_no_account">Connect this phone to your server first. Then you can link your other phone.</string>
+    <string name="devices_set_up_server">Set up server</string>
+    <string name="devices_empty">Link your other phone to find it, ring it and see its history from here.</string>
+    <string name="devices_link">Link a device</string>
+    <string name="devices_link_own_account">That is this phone\'s own account. Enter the account of the other phone.</string>
+    <string name="devices_online">Online</string>
+    <string name="devices_offline">Offline</string>
+    <string name="devices_no_location">No location yet. Tap Locate.</string>
+    <string name="devices_command_sent">Command sent. If the phone is offline, it runs when it reconnects.</string>
+
+    <string name="history_day">24 hours</string>
+    <string name="history_week">7 days</string>
+    <string name="history_month">30 days</string>
+    <string name="history_year">1 year</string>
+
+    <string name="action_locate">Locate</string>
+    <string name="action_ring">Ring</string>
+    <string name="action_ring_long">Ring 3 min</string>
+    <string name="action_live">Track live</string>
+    <string name="action_live_stop">Stop live</string>
+    <string name="action_flash">Flash</string>
+    <string name="action_lock">Lock</string>
+    <string name="action_open_maps">Open in maps</string>
+    <string name="action_add_place">Add place alert</string>
+    <string name="action_link">Link</string>
+    <string name="action_unlink">Unlink</string>
+    <string name="action_wipe">Erase phone</string>
+
+    <string name="places_title">Place alerts (tap to remove)</string>
+    <string name="place_text">Get a notification when the phone arrives at or leaves the location shown on the map. Checked about every 15 minutes.</string>
+    <string name="place_name">Name</string>
+    <string name="place_radius">Radius in meters (50 to 50000)</string>
+
+    <string name="lock_text">Locks the phone now and shows your message on its screen.</string>
+    <string name="lock_message">Message (optional)</string>
+    <string name="wipe_title">Erase %1$s?</string>
+    <string name="wipe_text">This permanently deletes everything on the phone, and you can\'t find it anymore afterwards. It only works if erasing was enabled on that phone.</string>
+    <string name="wipe_password">That phone\'s erase password</string>
+    <string name="unlink_title">Unlink %1$s?</string>
+    <string name="unlink_text">This phone can\'t find it anymore until you link it again. Nothing changes on the other phone.</string>
+
+    <string name="link_text">Enter the server account of the other phone. It is used once to get that account\'s key. The password itself isn\'t saved.</string>
+    <string name="link_username">Username</string>
+    <string name="link_password">Password</string>
+
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_cellular">Mobile data</string>
+    <string name="network_none">No network</string>
+    <string name="network_other">Other network</string>
+    <string name="status_battery">Battery %1$d%%</string>
+    <string name="status_battery_charging">Battery %1$d%% (charging)</string>
+    <string name="status_storage">%1$s of %2$s free</string>
+    <string name="status_boot">started %1$s</string>
+    <string name="status_device">%1$s, Android %2$s</string>
+    <string name="status_ringer">ringer: %1$s</string>
+    <string name="status_reported">Last status %1$s</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
+</resources>

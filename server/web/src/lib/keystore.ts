@@ -17,6 +17,7 @@ export interface CryptoKeysV2 {
   cmdKek: CryptoKey;
   locationKek: CryptoKey;
   pictureKek: CryptoKey;
+  statusKek: CryptoKey;
 }
 
 function openDB(): Promise<IDBDatabase> {

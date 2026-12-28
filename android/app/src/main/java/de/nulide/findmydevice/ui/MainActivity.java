@@ -1,7 +1,6 @@
 package de.nulide.findmydevice.ui;
 
 import static de.nulide.findmydevice.net.ServerRequiredVersionCheckKt.isMinRequiredVersion;
-import static de.nulide.findmydevice.services.UnifiedPushServiceKt.isRegisteredWithUnifiedPush;
 import static de.nulide.findmydevice.ui.SetupWarningsActivityKt.shouldShowSetupWarnings;
 import static de.nulide.findmydevice.ui.UiUtil.setupEdgeToEdgeAppBar;
 
@@ -25,11 +24,11 @@ import de.nulide.findmydevice.data.Settings;
 import de.nulide.findmydevice.data.SettingsRepository;
 import de.nulide.findmydevice.net.MinRequiredVersionResult;
 import de.nulide.findmydevice.net.ServerCommandDownloader;
+import de.nulide.findmydevice.services.EventStreamService;
+import de.nulide.findmydevice.ui.devices.DevicesFragment;
 import de.nulide.findmydevice.ui.home.CommandListFragment;
 import de.nulide.findmydevice.ui.home.TransportListFragment;
-import de.nulide.findmydevice.ui.settings.FMDServerActivity;
 import de.nulide.findmydevice.ui.settings.SettingsFragment;
-import de.nulide.findmydevice.warnings.PushWarningsKt;
 import kotlin.Unit;
 
 
@@ -39,7 +38,7 @@ public class MainActivity extends FmdActivity {
 
     SettingsRepository settings;
 
-    private TaggedFragment commandsFragment, transportFragment, settingsFragment;
+    private TaggedFragment devicesFragment, commandsFragment, transportFragment, settingsFragment;
     private TaggedFragment activeFragment;
 
     @Override
@@ -86,15 +85,18 @@ public class MainActivity extends FmdActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
         bottomNav.setOnItemSelectedListener(navListener);
 
+        devicesFragment = new DevicesFragment();
         commandsFragment = new CommandListFragment();
         transportFragment = new TransportListFragment();
         settingsFragment = new SettingsFragment();
 
         if (savedInstanceState == null) {
-            activeFragment = commandsFragment;
+            activeFragment = devicesFragment;
         } else {
             String tag = savedInstanceState.getString(KEY_ACTIVE_FRAGMENT_TAG);
-            if (tag == null || tag.equals(commandsFragment.getStaticTag())) {
+            if (tag == null || tag.equals(devicesFragment.getStaticTag())) {
+                activeFragment = devicesFragment;
+            } else if (tag.equals(commandsFragment.getStaticTag())) {
                 activeFragment = commandsFragment;
             } else if (tag.equals(transportFragment.getStaticTag())) {
                 activeFragment = transportFragment;
@@ -108,13 +110,7 @@ public class MainActivity extends FmdActivity {
 
             new ServerCommandDownloader(this).download();
 
-            if (!isRegisteredWithUnifiedPush(this)) {
-                PushWarningsKt.showDialogMissingUnifiedPush(this, () -> {
-                    Intent intent = new Intent(this, FMDServerActivity.class);
-                    startActivity(intent);
-                    return Unit.INSTANCE;
-                });
-            }
+            EventStreamService.ensureRunning(this);
         }
 
         if (BuildConfig.FLAVOR == "edge" &&
@@ -135,7 +131,9 @@ public class MainActivity extends FmdActivity {
 
     private final NavigationBarView.OnItemSelectedListener navListener = (item) -> {
         int itemId = item.getItemId();
-        if (itemId == R.id.nav_commands) {
+        if (itemId == R.id.nav_devices) {
+            activeFragment = devicesFragment;
+        } else if (itemId == R.id.nav_commands) {
             activeFragment = commandsFragment;
         } else if (itemId == R.id.nav_transports) {
             activeFragment = transportFragment;

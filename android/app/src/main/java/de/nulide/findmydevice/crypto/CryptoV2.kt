@@ -20,6 +20,7 @@ class CryptoV2 {
         internal val CTX_KEK_CMD = "fmd_v2_kek_command".toByteArray()
         internal val CTX_KEK_LOC = "fmd_v2_kek_location".toByteArray()
         internal val CTX_KEK_PIC = "fmd_v2_kek_picture".toByteArray()
+        internal val CTX_KEK_STATUS = "fmd_v2_kek_status".toByteArray()
 
         // Contexts for data encryption
         internal val CTX_DEK = "fmd_v2_dek_".toByteArray() // location, ...

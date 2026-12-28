@@ -101,13 +101,13 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_FMD_COMMAND:
                     return BuildConfig.DEFAULT_FMD_COMMAND;
                 case SET_FMDSERVER_UPDATE_TIME:
-                    return 60L;
+                    return 15L;
                 //case SET_INTRODUCTION_VERSION:
                 case SET_FMDSMS_COUNTER:
                 case SET_SET_VERSION:
                     return 0L;
                 case SET_FMDSERVER_LOCATION_TYPE:
-                    return (long) BackgroundLocationType.Companion.getEMPTY();
+                    return (long) (BackgroundLocationType.BASE | BackgroundLocationType.FUSED);
                 case SET_RINGER_TONE:
                     return RingerUtils.getDefaultRingtoneAsString();
                 case SET_PIN:
@@ -123,11 +123,11 @@ public class Settings extends HashMap<Integer, Object> {
                 case SET_FMDSERVER_LAST_CMD_MILLIS:
                     return 0L;
                 case SET_FMDSERVER_PERMISSIONS:
-                    // Use ALL instead of DEFAULT for FMD Server because
+                    // Use (almost) ALL instead of DEFAULT for FMD Server because
                     // 1) the server currently has no response channel for "access denied" error messages
                     // 2) the server is primarily for your own usage, not for giving access to
                     //    your phone to others (unlike SMS/Notification Reply).
-                    return FmdPermission.Companion.getALL();
+                    return FmdPermission.Companion.getSERVER_DEFAULT();
                 case SET_FMD_CRYPT_PROTO:
                     return FMD_SERVER_PROTO_V1;
                 //case SET_GPS_STATE:

@@ -38,6 +38,12 @@ enum class FmdPermission(val bit: Long) {
             .addPermission(FLASH)
             .addPermission(LOCATE)
             .addPermission(RING)
+
+        /**
+         * For your own server account. Taking pictures must be enabled explicitly.
+         * Deleting is separately protected: it needs to be enabled and has its own password.
+         */
+        val SERVER_DEFAULT: Long = ALL.removePermission(CAMERA)
     }
 }
 

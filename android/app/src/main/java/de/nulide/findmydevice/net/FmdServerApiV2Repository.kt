@@ -1,6 +1,7 @@
 package de.nulide.findmydevice.net
 
 import android.content.Context
+import com.google.gson.Gson
 import de.nulide.findmydevice.crypto.CryptoV2
 import de.nulide.findmydevice.crypto.CryptoV2.Companion.CLIENT_ITEM_ID_SIZE_BYTES
 import de.nulide.findmydevice.crypto.DataBlobType
@@ -13,6 +14,7 @@ import de.nulide.findmydevice.data.FmdLocation
 import de.nulide.findmydevice.data.FmdPicture
 import de.nulide.findmydevice.data.Settings
 import de.nulide.findmydevice.data.SettingsRepository
+import de.nulide.findmydevice.devices.DeviceStatus
 import de.nulide.findmydevice.net.interceptor.AuthorizationInterceptor
 import de.nulide.findmydevice.net.interceptor.UserAgentInterceptor
 import de.nulide.findmydevice.net.model.DataRequestResponse
@@ -412,6 +414,11 @@ class FmdServerApiV2Repository private constructor(
     fun sendLocations(locations: List<FmdLocation>) {
         val raw = locations.map { it.encodeToJson().encodeToByteArray() }
         sendData(raw, DataBlobType.Location)
+    }
+
+    fun sendStatus(status: DeviceStatus) {
+        val raw = Gson().toJson(status).encodeToByteArray()
+        sendData(listOf(raw), DataBlobType.Status)
     }
 
     override fun sendPicture(picture: FmdPicture) {

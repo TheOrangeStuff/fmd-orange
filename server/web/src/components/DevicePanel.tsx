@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { ActionGroup } from '@/components/ActionGroup';
 import { BatteryIndicator } from '@/components/BatteryIndicator';
+import { DeviceStatusView } from '@/components/DeviceStatusView';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { FactoryResetModal } from './modals/FactoryResetModal';
@@ -42,6 +43,8 @@ export const COMMANDS = {
   LOCATE_GPS: 'locate gps',
   LOCATE_CELL: 'locate cell',
   LOCATE_LAST: 'locate last',
+  LOCATE_LIVE: 'locate live',
+  LOCATE_STOP: 'locate stop',
   RING: 'ring',
   FLASH: 'flash',
   LOCK: 'lock',
@@ -87,6 +90,9 @@ export const DevicePanel = ({ onLocateCommand, onViewPhotos }: DevicePanelProps)
     pushUrl,
     isPushUrlLoading,
     currentLocationIndex,
+    isOnline,
+    deviceStatus,
+    historyDays,
   } = useStore();
 
   const { t: tCommands } = useTranslation('commands');
@@ -165,6 +171,18 @@ export const DevicePanel = ({ onLocateCommand, onViewPhotos }: DevicePanelProps)
       title: tCommands('locate_last.title'),
       description: tCommands('locate_last.description'),
       onClick: () => void executeCommand(COMMANDS.LOCATE_LAST),
+    },
+    {
+      icon: Navigation,
+      title: tCommands('locate_live.title'),
+      description: tCommands('locate_live.description'),
+      onClick: () => void executeCommand(COMMANDS.LOCATE_LIVE),
+    },
+    {
+      icon: Navigation,
+      title: tCommands('locate_stop.title'),
+      description: tCommands('locate_stop.description'),
+      onClick: () => void executeCommand(COMMANDS.LOCATE_STOP),
     },
   ];
 
@@ -347,6 +365,23 @@ export const DevicePanel = ({ onLocateCommand, onViewPhotos }: DevicePanelProps)
   return (
     <div className="flex h-full flex-col gap-4">
       <div className="dark:border-fmd-dark-border dark:bg-fmd-dark rounded-lg border border-gray-200 bg-white p-4">
+        <DeviceStatusView isOnline={isOnline} status={deviceStatus} />
+
+        <label className="mb-3 flex items-center gap-2 text-sm text-gray-900 dark:text-white">
+          {tDashboard('history.label')}
+          <select
+            className="dark:border-fmd-dark-border dark:bg-fmd-dark rounded border border-gray-200 bg-white p-1"
+            value={historyDays}
+            onChange={(e) => useStore.setState({ historyDays: Number(e.target.value) })}
+          >
+            {[1, 7, 30, 365].map((days) => (
+              <option key={days} value={days}>
+                {tDashboard(`history.days_${days}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+
         {isLocationsLoading && (
           <div className="flex h-18 items-center justify-center">
             <Spinner />
@@ -447,10 +482,10 @@ export const DevicePanel = ({ onLocateCommand, onViewPhotos }: DevicePanelProps)
       </div>
 
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&::-webkit-scrollbar-thumb]:bg-gray-700 [&::-webkit-scrollbar-track]:bg-transparent">
-        {!isPushUrlLoading && !pushUrl && (
+        {!isPushUrlLoading && !pushUrl && isOnline === false && (
           <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-900/50 dark:bg-yellow-900/20">
             <p className="text-sm text-yellow-800 dark:text-yellow-200">
-              {tDashboard('location.no_push_url')}
+              {tDashboard('status.offline_hint')}
             </p>
           </div>
         )}
