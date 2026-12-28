@@ -59,6 +59,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
       - run: ./gradlew :app:testProdDebugUnitTest :app:assembleProdDebug --console=plain
       # The release build is minified, which can break things that work in debug builds
       - run: ./gradlew :app:assembleProdRelease --console=plain
@@ -71,6 +72,7 @@ jobs:
       - uses: actions/setup-go@v5
         with: { go-version-file: server/go.mod, cache-dependency-path: server/go.sum }
       - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
       - name: Build apps, and start the server meanwhile
         run: |
           (cd server && mkdir -p web/dist && echo stub > web/dist/index.html && go build -o "$RUNNER_TEMP/fmd-server" .)
