@@ -47,10 +47,10 @@ type FMDUser struct {
 
 type DataV2 struct {
 	Id           uint64 `gorm:"primaryKey"`
-	UserId       uint64 `gorm:"index"`
-	Type         DataType
+	UserId       uint64   `gorm:"index;index:idx_data_v2_newest,priority:1"`
+	Type         DataType `gorm:"index:idx_data_v2_newest,priority:2"`
 	ClientItemId []byte
-	UnixMillis   uint64
+	UnixMillis   uint64 `gorm:"index:idx_data_v2_newest,priority:3"`
 	Ciphertext   string
 }
 

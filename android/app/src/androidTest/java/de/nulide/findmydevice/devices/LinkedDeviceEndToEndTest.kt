@@ -67,6 +67,7 @@ class LinkedDeviceEndToEndTest {
             api.sendLocation(
                 FmdLocation(52.5163 + i * 0.0006, 13.3777 + i * 0.001, 12f, 34.0, 90f, 1.4f, "fused", 80 - i, now - (5 - i) * 600_000L)
             )
+            delay(20) // so that no two records are made in the same millisecond
         }
         api.sendStatus(DeviceStatus.collect(context))
 

@@ -89,6 +89,8 @@ func (s TypedStore) scope() *gorm.DB {
 
 // Query returns the items that are newer than since, oldest first.
 // If limit > 0, only the newest limit items are returned.
+//
+// The order is when the items were made, not when they arrived: uploads can overtake each other.
 func (s TypedStore) Query(since uint64, limit int) ([]DataV2, error) {
 	q := s.scope()
 	if since > 0 {
@@ -96,11 +98,11 @@ func (s TypedStore) Query(since uint64, limit int) ([]DataV2, error) {
 	}
 	if limit <= 0 {
 		var items []DataV2
-		err := q.Order("id ASC").Find(&items).Error
+		err := q.Order("unix_millis ASC, id ASC").Find(&items).Error
 		return items, err
 	}
 	var items []DataV2
-	err := q.Order("id DESC").Limit(limit).Find(&items).Error
+	err := q.Order("unix_millis DESC, id DESC").Limit(limit).Find(&items).Error
 	slices.Reverse(items)
 	return items, err
 }

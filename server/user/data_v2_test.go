@@ -57,6 +57,20 @@ func TestSinceAndLimit(t *testing.T) {
 	}
 }
 
+func TestNewestIsNotTheLastToArrive(t *testing.T) {
+	repo := NewUserRepository(t.TempDir(), 100, 5)
+	u := newTestUser(t, alice, &repo)
+	for i, millis := range []uint64{10, 30, 20} {
+		addItem(t, &repo, u, "location", i, millis)
+	}
+	if got := fmt.Sprint(millisOf(t, &repo, u, "location", 0, 1)); got != "[30]" {
+		t.Errorf("newest: got %s", got)
+	}
+	if got := fmt.Sprint(millisOf(t, &repo, u, "location", 0, 0)); got != "[10 20 30]" {
+		t.Errorf("all: got %s", got)
+	}
+}
+
 func TestPruneIsScopedToUserAndType(t *testing.T) {
 	repo := NewUserRepository(t.TempDir(), 3, 5)
 	a := newTestUser(t, alice, &repo)
